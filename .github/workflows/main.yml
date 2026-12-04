@@ -1,0 +1,48 @@
+
+name: Build M S Sidhapkala APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract Flutter project
+        run: |
+          unzip -q ms_sidhapkala_complete_v2.zip -d app_src
+
+      - name: Create Android project files
+        working-directory: app_src
+        run: flutter create --platforms=android --org com.mssidhapkala .
+
+      - name: Install dependencies
+        working-directory: app_src
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: app_src
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MS-Sidhapkala-APK
+          path: app_src/build/app/outputs/flutter-apk/app-release.apk
